@@ -192,8 +192,6 @@ input[type="text"]:focus {
     font-weight: bolder;
     color: var(--text-muted);
     border-radius: 10px;
-    outline: 2px solid var(--primary-color);
-    outline-offset: 0px;
     transition: all 0.3s ease-in;
 
 }
@@ -201,8 +199,6 @@ input[type="text"]:focus {
 .task-input-row button:hover {
     background: var(--primary-color);
     color: var(--track);
-    outline-color: var(--primary-color);
-    outline-offset: 2px;
 }
 
 /* Task List */
@@ -271,7 +267,7 @@ input[type="text"]:focus {
 .delete-board {
     background: transparent;
     border: none;
-    color: #94a3b8;
+    color: var(--danger);
     font-size: 0.85rem;
     cursor: pointer;
     transition: color 0.2s;
@@ -279,7 +275,7 @@ input[type="text"]:focus {
 }
 
 .delete-board:hover {
-    color: var(--danger);
+    color: var(--green-light);
 }
 
 .empty-msg {
