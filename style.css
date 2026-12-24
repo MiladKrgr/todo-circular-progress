@@ -1,10 +1,10 @@
-
 @font-face {
     font-family: 'Vazirmatn';
     src: url('https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/webfonts/Vazirmatn-Regular.woff2') format('woff2');
     font-weight: normal;
     font-style: normal;
 }
+
 @font-face {
     font-family: 'Vazirmatn';
     src: url('https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/webfonts/Vazirmatn-Bold.woff2') format('woff2');
@@ -22,6 +22,7 @@
     --primary-hover: #4338ca;
     --danger: #ef4444;
     --track: #f1f5f9;
+    --green-light:#2dda2d;
 }
 
 * {
@@ -113,7 +114,7 @@ input[type="text"]:focus {
     padding: 1.5rem;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
 }
 
 .card-header {
@@ -187,12 +188,21 @@ input[type="text"]:focus {
     padding: 0 0.75rem;
     border: 1px solid var(--border-color);
     background: var(--card-bg);
+    font-size: 15px;
+    font-weight: bolder;
     color: var(--text-muted);
+    border-radius: 10px;
+    outline: 2px solid var(--primary-color);
+    outline-offset: 0px;
+    transition: all 0.3s ease-in;
+
 }
 
 .task-input-row button:hover {
-    background: var(--track);
-    color: var(--text-main);
+    background: var(--primary-color);
+    color: var(--track);
+    outline-color: var(--primary-color);
+    outline-offset: 2px;
 }
 
 /* Task List */
@@ -239,7 +249,7 @@ input[type="text"]:focus {
 .task-delete {
     background: transparent;
     border: none;
-    color: #cbd5e1;
+    color: var(--danger);
     cursor: pointer;
     padding: 0.25rem;
     display: flex;
@@ -249,7 +259,7 @@ input[type="text"]:focus {
 }
 
 .task-delete:hover {
-    color: var(--danger);
+    color: var(--green-light);
 }
 
 /* Card Delete */
