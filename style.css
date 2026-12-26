@@ -110,7 +110,7 @@ input[type="text"]:focus {
 .card {
     background: var(--card-bg);
     border-radius: 0.75rem;
-    border: 1px solid var(--border-color);
+    border: 1px solid var(--primary-hover);
     padding: 1.5rem;
     display: flex;
     flex-direction: column;
@@ -286,3 +286,4 @@ input[type="text"]:focus {
     padding: 4rem 0;
     font-size: 1.1rem;
 }
+

@@ -1,166 +1,111 @@
+const KEY = 'minimalTodoData_v1'; // همون کلید قبلی، تا داده‌ها بمونن
+let boards = JSON.parse(localStorage.getItem(KEY)) || [];
 
-// State
-let boards = [];
-
-// Elements
 const boardInput = document.getElementById('boardInput');
-const addBoardBtn = document.getElementById('addBoardBtn');
-const boardsContainer = document.getElementById('boardsContainer');
+const container = document.getElementById('boardsContainer');
 
-// Init
-document.addEventListener('DOMContentLoaded', init);
+const TRASH_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 12 19"></polyline></svg>';
+const EDIT_STYLE = 'background:none; border:none; cursor:pointer; padding:0.25rem;';
 
-function init() {
-    loadData();
+// ذخیره و نمایش دوباره
+function update() {
+    localStorage.setItem(KEY, JSON.stringify(boards));
     render();
-    
-    addBoardBtn.addEventListener('click', createBoard);
-    boardInput.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') createBoard();
-    });
 }
 
-function loadData() {
-    const data = localStorage.getItem('minimalTodoData_v1');
-    if (data) {
-        boards = JSON.parse(data);
-    }
+function escapeHtml(text) {
+    const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+    return text.replace(/[&<>"']/g, ch => map[ch]);
 }
 
-function saveData() {
-    localStorage.setItem('minimalTodoData_v1', JSON.stringify(boards));
+// متن جدید رو می‌پرسه؛ اگه Cancel یا خالی بود، همون قبلی برمی‌گرده
+function ask(oldText) {
+    return prompt('متن جدید:', oldText)?.trim() || oldText;
 }
 
 function createBoard() {
     const title = boardInput.value.trim();
     if (!title) return;
-    
-    boards.push({
-        id: Date.now().toString(),
-        title: title,
-        tasks: []
-    });
-    
+
+    boards.push({ id: Date.now().toString(), title, tasks: [] });
     boardInput.value = '';
-    saveData();
-    render();
+    update();
 }
 
-function deleteBoard(id) {
-    boards = boards.filter(b => b.id !== id);
-    saveData();
-    render();
+function taskHtml(task) {
+    return `
+        <li class="task-item ${task.completed ? 'completed' : ''}" data-task="${task.id}">
+            <input type="checkbox" class="task-checkbox" data-action="toggle" ${task.completed ? 'checked' : ''}>
+            <span class="task-text">${escapeHtml(task.text)}</span>
+            <button style="${EDIT_STYLE}" data-action="editTask" title="ادیت">✏️</button>
+            <button class="task-delete" data-action="deleteTask" title="حذف">${TRASH_ICON}</button>
+        </li>`;
 }
 
-function addTask(boardId, text) {
-    const board = boards.find(b => b.id === boardId);
-    if (!board || !text.trim()) return;
-    
-    board.tasks.push({
-        id: Date.now().toString(),
-        text: text.trim(),
-        completed: false
-    });
-    
-    saveData();
-    render();
-}
+function boardHtml(board) {
+    const done = board.tasks.filter(t => t.completed).length;
+    const pct = board.tasks.length ? Math.round(done / board.tasks.length * 100) : 0;
+    const c = 2 * Math.PI * 23; // محیط دایره
 
-function toggleTask(boardId, taskId) {
-    const board = boards.find(b => b.id === boardId);
-    if (!board) return;
-    
-    const task = board.tasks.find(t => t.id === taskId);
-    if (task) {
-        task.completed = !task.completed;
-        saveData();
-        render();
-    }
-}
-
-function deleteTask(boardId, taskId) {
-    const board = boards.find(b => b.id === boardId);
-    if (!board) return;
-    
-    board.tasks = board.tasks.filter(t => t.id !== taskId);
-    saveData();
-    render();
-}
-
-function render() {
-    boardsContainer.innerHTML = '';
-    
-    if (boards.length === 0) {
-        boardsContainer.innerHTML = '<div class="empty-msg">هنوز لیستی ایجاد نشده است</div>';
-        return;
-    }
-    
-    boards.forEach(board => {
-        const total = board.tasks.length;
-        const done = board.tasks.filter(t => t.completed).length;
-        const pct = total === 0 ? 0 : Math.round((done / total) * 100);
-        
-        // SVG setup
-        const r = 23;
-        const c = 2 * Math.PI * r;
-        const offset = c - (pct / 100) * c;
-        
-        let tasksHtml = '';
-        board.tasks.forEach(task => {
-            tasksHtml += `
-                <li class="task-item ${task.completed ? 'completed' : ''}">
-                    <input type="checkbox" class="task-checkbox" 
-                        ${task.completed ? 'checked' : ''} 
-                        onchange="toggleTask('${board.id}', '${task.id}')">
-                    <span class="task-text">${escapeHtml(task.text)}</span>
-                    <button class="task-delete" onclick="deleteTask('${board.id}', '${task.id}')" title="حذف">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 12 19"></polyline></svg>
-                    </button>
-                </li>
-            `;
-        });
-        
-        const card = document.createElement('div');
-        card.className = 'card';
-        card.innerHTML = `
+    return `
+        <div class="card" data-board="${board.id}">
             <div class="card-header">
                 <h2 class="card-title">${escapeHtml(board.title)}</h2>
                 <div class="progress-wrapper">
                     <svg class="progress-svg" viewBox="0 0 54 54">
-                        <circle class="progress-bg" cx="27" cy="27" r="${r}"></circle>
-                        <circle class="progress-circle" cx="27" cy="27" r="${r}" 
-                            style="stroke-dasharray: ${c}; stroke-dashoffset: ${offset};"></circle>
+                        <circle class="progress-bg" cx="27" cy="27" r="23"></circle>
+                        <circle class="progress-circle" cx="27" cy="27" r="23"
+                            style="stroke-dasharray:${c}; stroke-dashoffset:${c - c * pct / 100}"></circle>
                     </svg>
                     <div class="progress-text">${pct}%</div>
                 </div>
             </div>
-            
             <div class="task-input-row">
-                <input type="text" id="input-${board.id}" placeholder="کار جدید...">
-                <button onclick="
-                    const txt = document.getElementById('input-${board.id}').value;
-                    if(txt.trim()) {
-                        addTask('${board.id}', txt);
-                        document.getElementById('input-${board.id}').value = '';
-                    }
-                ">
-                    افزودن
-                </button>
+                <input type="text" placeholder="کار جدید...">
+                <button data-action="addTask">افزودن</button>
             </div>
-            
-            <ul class="task-list">
-                ${tasksHtml}
-            </ul>
-            
+            <ul class="task-list">${board.tasks.map(taskHtml).join('')}</ul>
             <div class="card-footer">
-                <button class="delete-board" onclick="deleteBoard('${board.id}')">حذف لیست</button>
+                <button style="${EDIT_STYLE}" data-action="editBoard" title="ادیت نام">✏️</button>
+                <button class="delete-board" data-action="deleteBoard">حذف لیست</button>
             </div>
-        `;
-        
-        boardsContainer.appendChild(card);
-    });
+        </div>`;
 }
 
-function escapeHtml(text) {
-    return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+function render() {
+    container.innerHTML = boards.length
+        ? boards.map(boardHtml).join('')
+        : '<div class="empty-msg">هنوز لیستی ایجاد نشده است</div>';
 }
+
+// یک شنونده برای همه‌ی دکمه‌ها
+container.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-action]');
+    if (!el) return;
+
+    const action = el.dataset.action;
+    const card = el.closest('.card');
+    const board = boards.find(b => b.id === card.dataset.board);
+    const taskId = el.closest('.task-item')?.dataset.task;
+    const task = board.tasks.find(t => t.id === taskId);
+
+    if (action === 'addTask') {
+        const text = card.querySelector('.task-input-row input').value.trim();
+        if (!text) return;
+        board.tasks.push({ id: Date.now().toString(), text, completed: false });
+    }
+    if (action === 'toggle') task.completed = !task.completed;
+    if (action === 'editTask') task.text = ask(task.text);
+    if (action === 'deleteTask') board.tasks = board.tasks.filter(t => t !== task);
+    if (action === 'editBoard') board.title = ask(board.title);
+    if (action === 'deleteBoard') boards = boards.filter(b => b !== board);
+
+    update();
+});
+
+document.getElementById('addBoardBtn').addEventListener('click', createBoard);
+boardInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') createBoard();
+});
+
+render();
